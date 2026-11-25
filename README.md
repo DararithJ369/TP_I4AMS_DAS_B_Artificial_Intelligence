@@ -63,6 +63,8 @@ This project uses Python `>=3.11,<3.12` and is managed with `uv` (`pyproject.tom
 ├── README.md
 ├── pyproject.toml
 ├── uv.lock
+├── data/                                               # Local cached datasets (MNIST, CIFAR-10; gitignored)
+├── src/tp/                                             # Package entry point
 ├── tpw1/
 │   ├── TP_Introduction_to_PyTorch.ipynb          # Week 1 Primary Solution Notebook (Exercises 1–12 Completed)
 │   └── Notebook1_Introduction_to_PyTorch.ipynb   # Guided tutorial / lecture notebook (with completed exercises)
@@ -292,5 +294,16 @@ The complete solutions and experimental benchmarks for Week 4 are located in [**
 | **AdamW + BN + Cosine Annealing** | **58.34%** | **57.74%** | **0.6672** | Fast convergence; best accuracy on 1.7M parameter MLP |
 | **AdamW without Batch Normalization** | 55.98% | 55.98% | 0.6067 | 2.36% lower; internal covariate shift slows optimization |
 | **Plain SGD (lr=0.01)** | 50.68% | 48.80% | 1.1398 | Stagnates on rugged, high-dimensional loss surface |
+
+---
+
+## Summary of Key Outcomes
+
+| Week | Focus Area | Primary Dataset | Best Highlight Result |
+| :--- | :--- | :--- | :--- |
+| **Week 1** | PyTorch Tensors & Vectorization | Synthetic / Image tensors | Verified exact autograd & vectorized linear algebra |
+| **Week 2** | Deep L-Layer Neural Networks | MNIST (Odd vs Even) | Custom forward/backward pass matched autograd ($\Delta \le 3 \times 10^{-8}$) |
+| **Week 3** | Initialization & Regularization | Moons & 3-Class Spirals | **100.0%** test accuracy with He init, L2, and Dropout |
+| **Week 4** | Optimization & Batch Normalization | MNIST & CIFAR-10 | **98.33%** MNIST test accuracy; **58.34%** CIFAR-10 val accuracy |
 
 ---
