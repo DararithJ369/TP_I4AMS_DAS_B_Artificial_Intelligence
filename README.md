@@ -34,6 +34,28 @@ Contents include:
 
 ---
 
+## Environment Setup & Usage
+
+This project uses Python `>=3.11,<3.12` and is managed with `uv` (`pyproject.toml` and `uv.lock`).
+
+### Core Dependencies
+- `torch >= 2.14.1` and `torchvision >= 0.29.1`
+- `numpy >= 2.2.6` and `scikit-learn >= 1.9.1`
+- `matplotlib >= 3.10.9` and `ipykernel >= 7.3.0`
+
+### Quick Start
+1. Install dependencies and create the virtual environment:
+   ```bash
+   uv sync
+   ```
+2. Activate the environment or select `.venv` as the Jupyter kernel when running any notebook in `tpw1/` through `tpw4/`:
+   ```bash
+   source .venv/bin/activate
+   ```
+3. Datasets (MNIST and CIFAR-10) are cached locally under `data/` (excluded from Git via `.gitignore`).
+
+---
+
 ## Repository Structure & Solutions
 
 ```text
