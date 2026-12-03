@@ -31,6 +31,8 @@ Contents include:
 | **TP 02 Assignment** | Odd or Even Classification with Deep NN | Binary classification on MNIST, Deep architecture tuning, Initialization analysis, Error analysis | Completed | [View Notebook](tpw2/TP2_Odd_or_Even_Assignment_DeepNetwork.ipynb) |
 | **TP 03** | Initialization and Regularization | Weight initialization (zeros, random, He), L2 regularization, Dropout, Moons & Spirals classification, Custom Tanh | Completed | [View Notebook](tpw3/TP3_Initialization_Regularization.ipynb) |
 | **TP 04** | Optimization Algorithms & Techniques | SGD, Mini-batches, Momentum, Nesterov, Adaptive Optimizers (Adagrad, RMSprop, Adam, AdamW), LR Schedules, Batch Normalization, CIFAR-10 | Completed | [View Notebook](tpw4/TP4_Optimization.ipynb) |
+| **TP 05 Class Activity** | CNNs & LeNet-5 on FashionMNIST | Conv2d, MaxPool2d, Flatten, MLP vs TinyVGG/LeNet-5 | Completed | [View Notebook](tpw5/TP5_CNN_LeNet.ipynb) |
+| **TP 05 Homework** | Architecture & Inductive Bias on CIFAR-10 | LeNet-5 (62,006 params), MLP vs CNN, Shift robustness, Pixel permutation | Completed | [View Notebook](tpw5/TP5_Homework.ipynb) |
 
 ---
 
@@ -48,7 +50,7 @@ This project uses Python `>=3.11,<3.12` and is managed with `uv` (`pyproject.tom
    ```bash
    uv sync
    ```
-2. Activate the environment or select `.venv` as the Jupyter kernel when running any notebook in `tpw1/` through `tpw4/`:
+2. Activate the environment or select `.venv` as the Jupyter kernel when running any notebook in `tpw1/` through `tpw5/`:
    ```bash
    source .venv/bin/activate
    ```
@@ -73,8 +75,12 @@ This project uses Python `>=3.11,<3.12` and is managed with `uv` (`pyproject.tom
 │   └── TP2_Odd_or_Even_Assignment_DeepNetwork.ipynb  # Week 2 Assignment (Tasks 1–6 Completed)
 ├── tpw3/
 │   └── TP3_Initialization_Regularization.ipynb       # Week 3 Assignment & Class Activity (Exercises 1–8 Completed)
-└── tpw4/
-    └── TP4_Optimization.ipynb                        # Week 4 Primary Solution Notebook (Exercises 1–9 Completed)
+├── tpw4/
+│   └── TP4_Optimization.ipynb                        # Week 4 Primary Solution Notebook (Exercises 1–9 Completed)
+└── tpw5/
+    ├── TP5_CNN_LeNet.ipynb                           # Week 5 Class Activity Notebook (FashionMNIST)
+    ├── TP5_Homework.ipynb                            # Week 5 Homework Notebook (CIFAR-10, Exercises 1–5)
+    └── TP5 Homework.pdf                              # Week 5 Assignment Prompt
 ```
 
 ---
@@ -297,6 +303,32 @@ The complete solutions and experimental benchmarks for Week 4 are located in [**
 
 ---
 
+### Week 5 (`tpw5/`) — CNNs, LeNet-5 & Inductive Bias
+The Week 5 class activity is in [**`tpw5/TP5_CNN_LeNet.ipynb`**](tpw5/TP5_CNN_LeNet.ipynb) and the standalone CIFAR-10 homework solutions are in [**`tpw5/TP5_Homework.ipynb`**](tpw5/TP5_Homework.ipynb) (using a **50,000 training / 5,000 validation / 5,000 test** split):
+
+- **Exercise 1 · LeNet-5 Architecture (`make_cnn`)**:
+  - Built `conv 5x5 (6) -> maxpool 2x2 -> conv 5x5 (16) -> maxpool 2x2 -> FC 120 -> FC 84 -> FC 10` with ReLU and no padding, matching the exact **62,006** parameter count.
+- **Exercise 2 · Training & Evaluation (`train_one_epoch`, `evaluate`)**:
+  - Implemented dataset-weighted epoch training and inference loops operating directly on `(m, 3, 32, 32)` image tensors.
+- **Exercise 3 · Architecture Comparison (20 Epochs, Adam `lr=1e-3`)**:
+  - **LeNet-5** achieved **62.16%** val (61.98% test) vs. **50.74%** val (50.24% test) for `MLP (w=128, d=3)` and **48.82%** val (48.68% test) for `MLP (w=128, d=7)`, with ~7–8x fewer parameters. Both MLPs overfit (~5–6 pt train–val gap) and extra depth adds no spatial locality or weight sharing.
+- **Exercise 4 · Shift Robustness ($k = 0 \dots 8$ px right)**:
+  - LeNet-5 remained stable for small shifts (`62.16% -> 62.14%` at $k=1$, `60.70%` at $k=2$) while `MLP (d=3)` dropped sharply (`50.74% -> 47.18% -> 41.66%`). LeNet-5 is not perfectly shift-invariant due to the position-dependent `Flatten + FC` head, stride-2 max-pooling alignment (multiples of 4), untrained zero-band shifts, and border cropping.
+- **Exercise 5 · Fixed Pixel Permutation (10 Epochs)**:
+  - `MLP (w=128, d=3)` changed only by noise (`49.32% -> 49.00%`, `-0.32%`), whereas **LeNet-5** dropped from **58.42%** to **45.40%** (`-13.02%`), falling below the permuted MLP—confirming that CNN performance relies directly on 2D spatial structure.
+
+#### Experimental Benchmarks & Results (TP5, CIFAR-10 50k/5k/5k)
+| Experiment | Model | Parameters | Val Accuracy | Test Accuracy |
+| :--- | :--- | :---: | :---: | :---: |
+| **Original (20 epochs)** | MLP (`w=128, d=3`) | ~427k | 50.74% | 50.24% |
+| **Original (20 epochs)** | MLP (`w=128, d=7`) | ~493k | 48.82% | 48.68% |
+| **Original (20 epochs)** | **LeNet-5** | **62,006** | **62.16%** | **61.98%** |
+| **Shift $k=2$ px right** | MLP (`d=3`) vs. **LeNet-5** | — | 41.66% vs. **60.70%** | — |
+| **Shift $k=8$ px right** | MLP (`d=3`) vs. **LeNet-5** | — | 21.40% vs. **26.52%** | — |
+| **Permuted Pixels (10 epochs)** | **MLP (`d=3`)** vs. LeNet-5 | — | **49.00%** vs. 45.40% (orig: 49.32% vs. 58.42%) | — |
+
+---
+
 ## Summary of Key Outcomes
 
 | Week | Focus Area | Primary Dataset | Best Highlight Result |
@@ -305,5 +337,6 @@ The complete solutions and experimental benchmarks for Week 4 are located in [**
 | **Week 2** | Deep L-Layer Neural Networks | MNIST (Odd vs Even) | Custom forward/backward pass matched autograd ($\Delta \le 3 \times 10^{-8}$) |
 | **Week 3** | Initialization & Regularization | Moons & 3-Class Spirals | **100.0%** test accuracy with He init, L2, and Dropout |
 | **Week 4** | Optimization & Batch Normalization | MNIST & CIFAR-10 | **98.33%** MNIST test accuracy; **58.34%** CIFAR-10 val accuracy |
+| **Week 5** | CNNs, LeNet-5 & Inductive Bias | FashionMNIST & CIFAR-10 | **62.16%** CIFAR-10 val accuracy (**61.98%** test) with 62,006 params |
 
 ---
