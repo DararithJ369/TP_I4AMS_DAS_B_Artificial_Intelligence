@@ -1,0 +1,631 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+
+% =============================================================================
+% Packages
+% =============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[scaled=0.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+
+% =============================================================================
+% Muted palette (soft contrast, no pure black/white, no neon)
+% =============================================================================
+\definecolor{paper}{RGB}{248,246,241}     % warm off-white background
+\definecolor{ink}{RGB}{56,62,70}          % body text (soft charcoal)
+\definecolor{slate}{RGB}{74,96,115}       % primary: dusty slate blue
+\definecolor{slatelight}{RGB}{226,231,235}
+\definecolor{clay}{RGB}{176,121,99}       % accent: muted terracotta
+\definecolor{claylight}{RGB}{241,229,222}
+\definecolor{sage}{RGB}{116,143,126}      % accent: sage green
+\definecolor{sagelight}{RGB}{227,235,229}
+\definecolor{mist}{RGB}{150,156,163}      % rules, footers
+
+% Code colours
+\definecolor{codebg}{RGB}{240,238,232}
+\definecolor{codekw}{RGB}{74,96,115}
+\definecolor{codecomm}{RGB}{128,134,140}
+\definecolor{codestr}{RGB}{150,98,80}
+
+% =============================================================================
+% Beamer styling: Madrid theme with sharp, flat blocks (no rounding, no shadow)
+% =============================================================================
+\usetheme{Madrid}
+\useinnertheme{rectangles}
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{title page}[default][colsep=-4bp,rounded=false,shadow=false]
+\usefonttheme[onlymath]{serif}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=1.4em,text margin right=1.4em}
+\setbeamertemplate{itemize item}{\scriptsize$\bullet$}
+\setbeamertemplate{itemize subitem}{\scriptsize$-$}
+\setbeamerfont{block title}{size=\normalsize}
+\setbeamerfont{title}{size=\huge,series=\bfseries}
+\setbeamerfont{subtitle}{size=\Large}
+\setbeamerfont{section in toc}{size=\Large}
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamerfont{author}{size=\large}
+\setbeamerfont{institute}{size=\normalsize}
+\setbeamerfont{date}{size=\normalsize}
+\setbeamertemplate{caption}{\centering\insertcaption\par}
+
+% Background and text
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=slate}
+
+% Madrid bars (title bar, footline, frame title)
+\setbeamercolor{palette primary}{fg=paper,bg=slate}
+\setbeamercolor{palette secondary}{fg=paper,bg=slate!80!paper}
+\setbeamercolor{palette tertiary}{fg=paper,bg=slate!60!paper}
+\setbeamercolor{frametitle}{fg=paper,bg=slate}
+\setbeamercolor{title}{fg=ink,bg=paper}
+\setbeamercolor{titlelike}{fg=paper,bg=slate}
+\setbeamercolor{section in toc}{fg=ink}
+
+% Items
+\setbeamercolor{itemize item}{fg=slate}
+\setbeamercolor{itemize subitem}{fg=sage}
+\setbeamercolor{enumerate item}{fg=slate}
+
+% Blocks (flat, sharp corners, no shadow)
+\setbeamercolor{block title}{fg=slate,bg=slatelight}
+\setbeamercolor{block body}{fg=ink,bg=slatelight!45}
+\setbeamercolor{block title alerted}{fg=clay!85!black,bg=claylight}
+\setbeamercolor{block body alerted}{fg=ink,bg=claylight!45}
+\setbeamercolor{block title example}{fg=sage!70!black,bg=sagelight}
+\setbeamercolor{block body example}{fg=ink,bg=sagelight!45}
+
+% =============================================================================
+% Code listings
+% =============================================================================
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize\color{ink},
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecomm}\itshape,
+  stringstyle=\color{codestr},
+  frame=leftline,
+  rulecolor=\color{slate},
+  framerule=2pt,
+  xleftmargin=6pt,
+  framexleftmargin=4pt,
+  showstringspaces=false,
+  breaklines=true,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+% Figure helper: figure with a hairline soft border
+\newcommand{\softfig}[2][\linewidth]{%
+  {\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.5pt}%
+   \fcolorbox{slatelight}{white}{\includegraphics[width=#1]{#2}}}}
+
+% Tables: slightly more air
+\renewcommand{\arraystretch}{1.22}
+
+% =============================================================================
+% Metadata
+% =============================================================================
+\newcommand{\presenters}{Vouchleang TAN (e20230912)}
+
+\title[Custom Vehicle Detection with YOLO11n]{Custom Object Detection with YOLO11n}
+\subtitle{TP-07 Exercise 5: Vehicle Detection in Traffic}
+\author[Vouchleang TAN]{\presenters}
+\institute[ITC]{Institute of Technology of Cambodia\\Artificial Intelligence (I4-AMS), TP-07}
+\date{December 30, 2026}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% Slide 1: Title Page
+% -----------------------------------------------------------------------------
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 2: Outline
+% -----------------------------------------------------------------------------
+\begin{frame}{Outline}
+  \vspace{1ex}
+  \tableofcontents[hideallsubsections]
+\end{frame}
+
+% =============================================================================
+\section{Problem and Dataset}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% Slide 3: Project Goal and Workflow
+% -----------------------------------------------------------------------------
+\begin{frame}{Project Goal and Workflow}
+  \begin{block}{Goal}
+    \small
+    Train a fast custom object detector (\textbf{YOLO11n}) to find and label \textbf{five types of vehicles} in real traffic photos: draw a box around each vehicle and name what it is.
+  \end{block}
+
+  \vspace{1.2ex}
+  \begin{center}
+    \begin{tikzpicture}[
+      >=Latex,
+      node distance=0.45cm,
+      stepbox/.style={
+        draw=slate, line width=0.8pt, fill=slatelight,
+        text=ink, font=\footnotesize\bfseries,
+        minimum width=2.25cm, minimum height=1.05cm, align=center
+      },
+      accentbox/.style={
+        draw=clay, line width=0.8pt, fill=claylight,
+        text=ink, font=\footnotesize\bfseries,
+        minimum width=2.25cm, minimum height=1.05cm, align=center
+      },
+      donebox/.style={
+        draw=sage, line width=0.8pt, fill=sagelight,
+        text=ink, font=\footnotesize\bfseries,
+        minimum width=2.25cm, minimum height=1.05cm, align=center
+      },
+      arrow/.style={->, thick, slate}
+    ]
+      \node[stepbox] (s1) {1. Download\\[-1pt]{\scriptsize\normalfont Roboflow data}};
+      \node[stepbox, right=of s1] (s2) {2. Check Labels\\[-1pt]{\scriptsize\normalfont Splits \& boxes}};
+      \node[accentbox, right=of s2] (s3) {3. Train Model\\[-1pt]{\scriptsize\normalfont YOLO11n (50 ep)}};
+      \node[donebox, right=of s3] (s4) {4. Test Model\\[-1pt]{\scriptsize\normalfont P, R \& mAP}};
+      \node[stepbox, right=of s4] (s5) {5. Study Errors\\[-1pt]{\scriptsize\normalfont Matrix \& photos}};
+
+      \draw[arrow] (s1) -- (s2);
+      \draw[arrow] (s2) -- (s3);
+      \draw[arrow] (s3) -- (s4);
+      \draw[arrow] (s4) -- (s5);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{1.2ex}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{What Is Object Detection?}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.35ex}
+          \item Classification only says \emph{what} is in a photo.
+          \item \textbf{Object detection} finds \textbf{what} each object is \textbf{and where} it is using a bounding box.
+          \item One busy road photo can contain many boxes at once.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Our 5 Vehicle Classes}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.35ex}
+          \item \textbf{Source:} Vehicle Detection in Traffic (Roboflow Universe, v4, YOLO format).
+          \item \textbf{Classes:} Ambulance, Bus, Car, Motorcycle, Truck.
+          \item Already split into Train, Validation, and Test sets.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 4: Dataset Splits and Class Balance
+% -----------------------------------------------------------------------------
+\begin{frame}{Dataset Splits and Class Balance}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_train_dist.png}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{table}
+        \centering\footnotesize
+        \begin{tabular}{lrr}
+          \toprule
+          Dataset Split & Images & Objects \\
+          \midrule
+          Training (learn) & 680 & 2,206 \\
+          Validation (check) & 100 & 1,042 \\
+          Testing (final score) & 100 & 854 \\
+          \bottomrule
+        \end{tabular}
+      \end{table}
+
+      \vspace{0.6ex}
+      \begin{alertblock}{Class Imbalance Problem}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.35ex}
+          \item \textbf{Car} dominates every split: 1,445 train, 706 val, and 591 test objects.
+          \item \textbf{Ambulance} is rare: only 111 train, 6 val, and 8 test objects.
+          \item \textbf{Truck (177)} and \textbf{Bus (150)} also have far fewer training examples than Car.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 5: Checking Sample Photos and Labels
+% -----------------------------------------------------------------------------
+\begin{frame}{Checking Sample Photos and Labels}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_samples_bbox.png}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Why Check First?}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.4ex}
+          \item Drawing the ground-truth boxes helps verify that labels match the real vehicles.
+          \item Prevents wasting GPU time training on broken or missing annotations.
+          \item Shows how hard the dataset really is.
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{What We Notice}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.4ex}
+          \item Mix of \textbf{close-up photos} (big, clear cars, buses, motorcycles) and \textbf{wide road cameras}.
+          \item Road cameras hold many \textbf{tiny, distant} vehicles that overlap each other.
+          \item Lighting varies from bright daylight to night scenes.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Method and Training Setup}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% Slide 6: How YOLO11n Transfer Learning Works
+% -----------------------------------------------------------------------------
+\begin{frame}{How YOLO11n Transfer Learning Works}
+  \vspace{0.6ex}
+  \begin{center}
+    \begin{tikzpicture}[
+      >=Latex,
+      node distance=0.55cm,
+      box1/.style={
+        draw=slate, line width=0.8pt, fill=slatelight,
+        text=ink, font=\footnotesize\bfseries,
+        minimum width=2.85cm, minimum height=1.3cm, align=center
+      },
+      box2/.style={
+        draw=sage, line width=0.8pt, fill=sagelight,
+        text=ink, font=\footnotesize\bfseries,
+        minimum width=2.95cm, minimum height=1.3cm, align=center
+      },
+      box3/.style={
+        draw=clay, line width=0.8pt, fill=claylight,
+        text=ink, font=\footnotesize\bfseries,
+        minimum width=2.85cm, minimum height=1.3cm, align=center
+      },
+      arrow/.style={->, thick, slate}
+    ]
+      \node[box1] (a) {Pretrained YOLO11n\\[-1pt]{\scriptsize\normalfont Trained on COCO}\\[-1pt]{\scriptsize\normalfont (80 common classes)}};
+      \node[box2, right=of a] (b) {Keep Backbone\\[-1pt]{\scriptsize\normalfont Already knows edges,}\\[-1pt]{\scriptsize\normalfont wheels \& shapes}};
+      \node[box3, right=of b] (c) {New 5-Class Head\\[-1pt]{\scriptsize\normalfont Ambulance, Bus, Car,}\\[-1pt]{\scriptsize\normalfont Motorcycle, Truck}};
+      \node[box2, right=of c] (d) {Fine-Tune on Traffic\\[-1pt]{\scriptsize\normalfont 50 epochs on T4 GPU}\\[-1pt]{\scriptsize\normalfont Saves best.pt}};
+
+      \draw[arrow] (a) -- (b);
+      \draw[arrow] (b) -- (c);
+      \draw[arrow] (c) -- (d);
+    \end{tikzpicture}
+  \end{center}
+  \vspace{1.0ex}
+
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Why Use Transfer Learning?}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.4ex}
+          \item Starting from scratch needs thousands more photos and much more time.
+          \item Reusing learned shapes lets \textbf{YOLO11n} adapt quickly with only \textbf{680} training images.
+          \item Entire 50-epoch run finished in \textbf{5.34 minutes} on a Tesla T4 GPU.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Training Settings}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.4ex}
+          \item \textbf{Model:} \texttt{yolo11n.pt} (2.6M params, 6.4 GFLOPs)
+          \item \textbf{Epochs:} 50 (with \texttt{patience=10} early stop)
+          \item \textbf{Image size:} $640 \times 640$ pixels
+          \item \textbf{Batch size:} 16 images per step
+          \item \textbf{Reproducibility:} \texttt{seed=42}
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 7: Simple Code Setup
+% -----------------------------------------------------------------------------
+\begin{frame}[fragile]{Simple Code Setup}
+  \begin{columns}[T]
+    \begin{column}{0.57\textwidth}
+      \begin{lstlisting}
+# 1. Safe download (no API key stored in code)
+api_key = getpass("Enter your Roboflow API key: ")
+rf = Roboflow(api_key=api_key)
+dataset = rf.workspace("damians-workspace") \
+    .project("vehicle-detection-in-traffic") \
+    .version(4).download("yolov8")
+
+# 2. Train YOLO11n with transfer learning
+model = YOLO("yolo11n.pt")
+train_results = model.train(
+    data=data_yaml, epochs=50, imgsz=640,
+    batch=16, pretrained=True, patience=10, seed=42
+)
+training_run_dir = str(train_results.save_dir)
+best_model_path = os.path.join(
+    training_run_dir, "weights", "best.pt")
+
+# 3. Evaluate best checkpoint on unseen test images
+best_model = YOLO(best_model_path)
+metrics = best_model.val(data=data_yaml, split="test", imgsz=640)
+      \end{lstlisting}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{3 Easy Steps}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.45ex}
+          \item \textbf{Download safely:} \texttt{getpass} hides the Roboflow key so it is never saved in the notebook.
+          \item \textbf{Track exact save folder:} \texttt{train\_results.save\_dir} finds \texttt{best.pt} and \texttt{results.csv} reliably.
+          \item \textbf{Honest test:} Final scores use the 100 unseen test images only.
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Fast \& Lightweight}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.35ex}
+          \item Final weights (\texttt{best.pt}): only \textbf{5.5 MB}.
+          \item Test speed on T4 GPU: \textbf{6.1 ms per image}.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Training and Test Results}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% Slide 8: Training vs. Validation Loss Curves
+% -----------------------------------------------------------------------------
+\begin{frame}{Training vs.\ Validation Loss Curves}
+  \begin{center}
+    \softfig[0.96\textwidth]{fig_losses.png}
+  \end{center}
+  \vspace{-0.4ex}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Learning Well}
+        \footnotesize
+        Training losses drop steadily across all 50 epochs: \textbf{box} $1.26 \to 0.76$, \textbf{class} $1.88 \to 0.55$, \textbf{DFL} $1.27 \to 1.00$.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{alertblock}{Mild Overfitting}
+        \footnotesize
+        Validation losses stay higher and flatten out (\textbf{box} $\approx 1.26$, \textbf{class} $\approx 1.16$, \textbf{DFL} $\approx 1.23$) while training keeps falling.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{exampleblock}{Best Model Saved}
+        \footnotesize
+        YOLO keeps the best checkpoint (\texttt{best.pt}), scoring \textbf{56.3\%} mAP@0.5 and \textbf{41.2\%} mAP@0.5:0.95 on validation.
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 9: Understanding the 4 Metrics & Test Score
+% -----------------------------------------------------------------------------
+\begin{frame}{Understanding the 4 Metrics \& Test Score}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_overall_eval.png}
+
+      \vspace{0.8ex}
+      \begin{tikzpicture}[scale=0.72, every node/.style={font=\scriptsize, text=ink}]
+        % Ground truth box
+        \draw[sage, line width=1.1pt, fill=sagelight, fill opacity=0.55] (0,0) rectangle (2.1,1.35);
+        % Predicted box
+        \draw[clay, line width=1.1pt, fill=claylight, fill opacity=0.55] (0.85,0.3) rectangle (2.95,1.65);
+        % Overlap label
+        \node[font=\tiny\bfseries, text=slate] at (1.47,0.82) {Overlap};
+        \node[font=\tiny, text=sage!75!black, below] at (1.05,-0.02) {True Box};
+        \node[font=\tiny, text=clay!85!black, above] at (1.90,1.67) {Predicted Box};
+        % Formula
+        \node[align=left, anchor=west, font=\scriptsize] at (3.35,0.82) {%
+          $\text{IoU} = \dfrac{\text{Overlap Area}}{\text{Combined Area}}$\\[3pt]
+          \textbf{mAP@0.5} counts a hit\\when $\text{IoU} \ge 0.50$.};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{What Each Number Means (100 Test Photos)}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.45ex}
+          \item \textbf{Precision (73.8\%):} When the model says ``vehicle,'' it is right about 3 out of 4 times.
+          \item \textbf{Recall (50.9\%):} Out of all 854 real vehicles, it finds slightly more than half.
+          \item \textbf{mAP@0.5 (55.7\%):} Overall score when boxes overlap the real vehicle by at least 50\%.
+          \item \textbf{mAP@0.5:0.95 (41.6\%):} Stricter score averaged across tighter box overlaps (50\% to 95\%).
+        \end{itemize}
+      \end{block}
+      \begin{exampleblock}{Bottom Line}
+        \footnotesize
+        The model's boxes are mostly trustworthy (\textbf{73.8\%} Precision), but it still misses almost half of the real vehicles (\textbf{50.9\%} Recall).
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 10: Performance by Vehicle Class
+% -----------------------------------------------------------------------------
+\begin{frame}{Performance by Vehicle Class}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_per_class_heatmap.png}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{exampleblock}{Strongest Classes}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.4ex}
+          \item \textbf{Ambulance:} \textbf{100.0\%} Recall, \textbf{98.6\%} mAP@0.5. \emph{Caution:} only \textbf{8} test objects, mostly big and close-up.
+          \item \textbf{Bus:} \textbf{65.2\%} Precision, \textbf{62.9\%} Recall (35 test objects).
+        \end{itemize}
+      \end{exampleblock}
+      \begin{alertblock}{Hardest Classes}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.4ex}
+          \item \textbf{Truck:} Lowest Recall (\textbf{21.7\%}) and mAP@0.5 (\textbf{28.2\%}).
+          \item \textbf{Motorcycle:} Only \textbf{28.5\%} Recall despite 323 training examples.
+          \item \textbf{Car:} Best Precision (\textbf{81.4\%}) but \textbf{41.6\%} Recall even with 1,445 training examples.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+\section{Error Analysis}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% Slide 11: Confusion Matrix: Where Mistakes Happen
+% -----------------------------------------------------------------------------
+\begin{frame}{Confusion Matrix: Where Mistakes Happen}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_confmat_pct.png}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{How to Read This Chart}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.35ex}
+          \item Each row is an \textbf{Actual} vehicle class (adds up to 100\%).
+          \item The diagonal shows \textbf{correct} matches.
+          \item The last column shows \textbf{missed} vehicles (not detected).
+        \end{itemize}
+      \end{block}
+      \begin{alertblock}{Two Main Weaknesses}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.35ex}
+          \item \textbf{Truck confusion:} Only \textbf{24.6\%} right --- more Trucks are called \textbf{Car (34.8\%)} or \textbf{Bus (24.6\%)}.
+          \item \textbf{Missed Motorcycles:} \textbf{45.7\%} are missed completely because they are tiny and far away.
+          \item \textbf{Car/Bus/Ambulance:} 73.1\%, 74.3\%, and 100.0\% matched correctly.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 12: Real Test Predictions: Successes and Errors
+% -----------------------------------------------------------------------------
+\begin{frame}{Real Test Predictions: Successes and Errors}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_pred_1.png}\\[0.5ex]
+      {\scriptsize \textbf{Busy road:} Finds 18 vehicles; tiny far-away ones are missed.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_pred_4.png}\\[0.5ex]
+      {\scriptsize \textbf{Clear Ambulance (0.95):} Side car gets a weak 0.30 Ambulance box.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \centering
+      \softfig[0.98\linewidth]{fig_pred_5.png}\\[0.5ex]
+      {\scriptsize \textbf{Mistake:} Boxy white \textbf{Truck} is predicted as \textbf{Ambulance (0.67)}.}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.0ex}
+  \begin{alertblock}{What the Real Photos Teach Us}
+    \footnotesize
+    Numbers tell us \emph{how often} errors happen, while looking at photos shows \emph{why}: distant vehicles become too small at $640\text{px}$, and boxy white delivery trucks can easily look like ambulances or buses.
+  \end{alertblock}
+\end{frame}
+
+% =============================================================================
+\section{Takeaways and Next Steps}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+% Slide 13: Conclusion and Next Steps
+% -----------------------------------------------------------------------------
+\begin{frame}{Conclusion and Next Steps}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{What We Achieved}
+        \footnotesize
+        \begin{itemize}\setlength\itemsep{0.55ex}
+          \item Trained a fast, lightweight \textbf{YOLO11n} detector in \textbf{5.34 minutes} (\textbf{5.5 MB}, \textbf{6.1 ms/image} on T4 GPU).
+          \item Reached \textbf{73.8\% Precision}, \textbf{50.9\% Recall}, \textbf{55.7\% mAP@0.5}, and \textbf{41.6\% mAP@0.5:0.95} on 100 unseen test photos.
+          \item Found the exact weak spots: \textbf{Truck} class confusion, missed distant \textbf{Motorcycles}, and mild overfitting.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{4 Simple Ways to Improve}
+        \footnotesize
+        \begin{enumerate}\setlength\itemsep{0.55ex}
+          \item \textbf{More balanced data:} Add diverse \textbf{Truck}, \textbf{Bus}, and far-away \textbf{Motorcycle} photos.
+          \item \textbf{Bigger image size:} Try \texttt{imgsz=800} or \texttt{960} so small vehicles stay sharp.
+          \item \textbf{Model \& threshold tuning:} Test \texttt{yolo11s.pt} and adjust the confidence threshold for your goal.
+          \item \textbf{Reduce overfitting:} Use stronger data augmentation and regularization.
+        \end{enumerate}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{1.2ex}
+  \begin{alertblock}{Main Lesson}
+    \centering\footnotesize
+    More training photos alone do not guarantee high Recall --- \textbf{object size, camera distance, and visual similarity} matter just as much.
+  \end{alertblock}
+\end{frame}
+
+% -----------------------------------------------------------------------------
+% Slide 14: Thank You
+% -----------------------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[slate] (current page.north west) rectangle ([yshift=-0.22cm]current page.north east);
+    \fill[clay] (current page.south west) rectangle ([yshift=0.14cm]current page.south east);
+  \end{tikzpicture}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \raggedright
+      {\Huge\bfseries\color{slate} Thank You for Your Attention!}\\[1.8ex]
+      {\Large\color{clay} Questions \& Discussion}\\[2.6ex]
+      {\color{mist}\rule{0.75\linewidth}{0.6pt}}\\[2.0ex]
+      {\normalsize\color{ink} \presenters}\\[0.8ex]
+      {\small\color{mist} Dataset: Vehicle Detection in Traffic (Roboflow)}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \softfig[0.92\linewidth]{fig_pred_3.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
